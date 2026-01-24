@@ -99,8 +99,8 @@ License information coming soon.
 
 This is our first hackathon project together. Brought to you with ❤️ by **BASE2:**
 - **Nika** - [@Nikaagh](https://github.com/Nikaagh)
-- **Ismael**
+- **Ismael** - [@TheBarzani](https://github.com/TheBarzani)
 
 ---
 
-*Making peer-to-peer learning engaging, accessible, and fun—one swipe at a time.*
+*Making peer-to-peer learning engaging, accessible, and fun; one swipe at a time.*
