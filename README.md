@@ -1,4 +1,4 @@
-# Base 2
+# Learnr
 **Swipe right on knowledge**: match with classmates to teach, learn, and study together. 📚✨
 
 A Tinder-style app that matches students by course and skills so they can swipe, connect, and meet to teach each other and study together.
@@ -13,4 +13,4 @@ A Tinder-style app that matches students by course and skills so they can swipe,
 - The platform also supports study groups and group calls, allowing students to discuss specific topics or receive instruction from a peer in a group setting.
 
 ___
-This is our first hackathon project together. Brought to you by Nika and Ismael with ❤️.
+This is our first hackathon project together. Brought to you by **BASE2:** Nika and Ismael with ❤️.
