@@ -1,8 +1,16 @@
 # Base 2
-This is our first hackathon project together. Brought to you by Nika and Ismael with ❤️.
+**Swipe right on knowledge**: match with classmates to teach, learn, and study together. 📚✨
+
+A Tinder-style app that matches students by course and skills so they can swipe, connect, and meet to teach each other and study together.
 
 # Idea
-- skilll exschange program where, for security only student with valid students IDs can register. Students can put the Courses they need help with and coulres that they are good at and they can help others. 
-Also students can pput their favorit places to study on their personal profile in adddition to the deptth of their understanding of a specefic courses they want to teach. 
-student can also be able to make publice shared files and goup chats for specific courses and shair their nots and etc... 
-they are also able to make groups and have even group calls where they can talk a bout specific topic or iether if someone to teach to a group. So this way students can find conections and frends nad also shair their knowlede on different topics, find their favorite matching study place. 
+- A secure skill-exchange platform where only students with valid student IDs can register. Students can list the courses they need help with as well as the courses they are confident in and willing to teach.
+
+- Users can personalize their profiles by selecting their favorite study locations and indicating the depth of their understanding for each course they offer to teach.
+
+- Students can create public shared files and course-specific group chats to exchange notes, resources, and study materials.
+
+- The platform also supports study groups and group calls, allowing students to discuss specific topics or receive instruction from a peer in a group setting.
+
+___
+This is our first hackathon project together. Brought to you by Nika and Ismael with ❤️.
