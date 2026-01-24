@@ -36,6 +36,41 @@ In today's educational landscape, students often struggle to find the right stud
 - Join group calls for peer instruction
 - Schedule in-person or virtual meetups
 
+## 🤖 AI-Powered Features
+
+Learnr leverages artificial intelligence to create smarter connections and enhance your learning experience:
+
+### **Intelligent Matching Algorithm**
+- Advanced ML models analyze learning styles, schedules, and compatibility
+- Predict successful study partnerships beyond simple course overlap
+- Continuously improve recommendations based on user interactions
+
+### **Smart Study Assistant**
+- Get instant answers to quick questions about course material
+- Generate personalized practice problems and quizzes
+- Receive AI-powered explanations when peers aren't available
+- Summarize shared notes and study materials
+
+### **Personalized Learning Recommendations**
+- Identify knowledge gaps and suggest focus areas
+- Recommend specific peers who can help with targeted topics
+- Track your progress and adapt suggestions over time
+
+### **Automated Content Intelligence**
+- Auto-tag and categorize uploaded study materials
+- Extract key concepts from notes using NLP
+- Enable semantic search across all shared resources
+
+### **Smart Scheduling Assistant**
+- AI-powered calendar integration finds optimal meeting times
+- Suggest best study locations based on preferences and availability
+- Coordinate group sessions with minimal friction
+
+### **Safety & Moderation**
+- Automatic content moderation for safe, respectful interactions
+- Detect and prevent spam or inappropriate behavior
+- Ensure a trusted learning environment
+
 ## 🚀 Getting Started
 
 Coming soon! We're currently in development. Stay tuned for installation instructions and setup guides.
