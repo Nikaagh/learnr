@@ -24,6 +24,10 @@ export const login = (data) => api.post('/auth/login', data)
 export const getCurrentUser = () => api.get('/auth/me')
 export const refreshToken = () => api.post('/auth/refresh')
 
+// Swipe endpoints
+export const getSwipeCandidates = () => api.get('/swipe/candidates')
+export const swipe = (data) => api.post('/swipe', data)
+
 // API endpoints
 export const healthCheck = () => api.get('/health')
 export const getUsers = () => api.get('/users')
