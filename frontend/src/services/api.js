@@ -28,11 +28,16 @@ export const refreshToken = () => api.post('/auth/refresh')
 export const getSwipeCandidates = () => api.get('/swipe/candidates')
 export const swipe = (data) => api.post('/swipe', data)
 
+// Profile endpoints
+export const getProfile = () => api.get('/profile')
+export const updateProfile = (data) => api.put('/profile', data)
+
 // API endpoints
 export const healthCheck = () => api.get('/health')
 export const getUsers = () => api.get('/users')
 export const getUser = (id) => api.get(`/users/${id}`)
 export const getCourses = () => api.get('/courses')
+export const createCourse = (data) => api.post('/courses', data)
 export const createMatch = (data) => api.post('/matches', data)
 export const getUserMatches = (userId) => api.get(`/matches/${userId}`)
 

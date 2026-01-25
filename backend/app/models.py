@@ -10,7 +10,8 @@ class User(db.Model):
     name = db.Column(db.String(100), nullable=False)
     password_hash = db.Column(db.String(255), nullable=False)
     bio = db.Column(db.Text)
-    profile_picture = db.Column(db.String(255))
+    profile_picture = db.Column(db.Text)
+    is_verified = db.Column(db.Boolean, default=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     
     # Relationships
@@ -22,9 +23,11 @@ class User(db.Model):
         return {
             'id': self.id,
             'email': self.email,
+            'student_id': self.student_id,
             'name': self.name,
             'bio': self.bio,
-            'profile_picture': self.profile_picture
+            'profile_picture': self.profile_picture,
+            'is_verified': self.is_verified
         }
 
 class Course(db.Model):

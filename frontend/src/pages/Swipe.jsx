@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { getSwipeCandidates, swipe as swipeApi } from '../services/api'
 
 const Swipe = () => {
@@ -10,6 +10,10 @@ const Swipe = () => {
   const [error, setError] = useState(null)
   const [swipeDirection, setSwipeDirection] = useState(null)
   const [isAnimating, setIsAnimating] = useState(false)
+  const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 })
+  const [isDragging, setIsDragging] = useState(false)
+  const cardRef = useRef(null)
+  const startPosRef = useRef({ x: 0, y: 0 })
 
   useEffect(() => {
     fetchCandidates()
@@ -38,6 +42,8 @@ const Swipe = () => {
     // Start animation
     setIsAnimating(true)
     setSwipeDirection(action === 'like' ? 'right' : 'left')
+    setDragOffset({ x: 0, y: 0 })
+    setIsDragging(false)
     
     // Wait for animation to complete
     setTimeout(async () => {
@@ -63,6 +69,64 @@ const Swipe = () => {
       }
     }, 400)
   }
+
+  // Mouse/Touch event handlers
+  const handleDragStart = (e) => {
+    if (isAnimating) return
+    setIsDragging(true)
+    
+    const clientX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX
+    const clientY = e.type.includes('mouse') ? e.clientY : e.touches[0].clientY
+    
+    startPosRef.current = { x: clientX, y: clientY }
+  }
+
+  const handleDragMove = (e) => {
+    if (!isDragging || isAnimating) return
+    
+    const clientX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX
+    const clientY = e.type.includes('mouse') ? e.clientY : e.touches[0].clientY
+    
+    const deltaX = clientX - startPosRef.current.x
+    const deltaY = clientY - startPosRef.current.y
+    
+    setDragOffset({ x: deltaX, y: deltaY })
+  }
+
+  const handleDragEnd = () => {
+    if (!isDragging || isAnimating) return
+    
+    const threshold = 100
+    
+    if (Math.abs(dragOffset.x) > threshold) {
+      // Swipe detected
+      const action = dragOffset.x > 0 ? 'like' : 'pass'
+      handleSwipe(action)
+    } else {
+      // Reset position
+      setDragOffset({ x: 0, y: 0 })
+      setIsDragging(false)
+    }
+  }
+
+  useEffect(() => {
+    const handleMouseUp = () => handleDragEnd()
+    const handleTouchEnd = () => handleDragEnd()
+    
+    if (isDragging) {
+      document.addEventListener('mouseup', handleMouseUp)
+      document.addEventListener('touchend', handleTouchEnd)
+      document.addEventListener('mousemove', handleDragMove)
+      document.addEventListener('touchmove', handleDragMove)
+      
+      return () => {
+        document.removeEventListener('mouseup', handleMouseUp)
+        document.removeEventListener('touchend', handleTouchEnd)
+        document.removeEventListener('mousemove', handleDragMove)
+        document.removeEventListener('touchmove', handleDragMove)
+      }
+    }
+  }, [isDragging, dragOffset])
 
   if (loading) {
     return (
@@ -114,6 +178,12 @@ const Swipe = () => {
   }
 
   const currentUser = users[currentIndex]
+  
+  // Calculate rotation and glow based on drag
+  const rotation = dragOffset.x / 20
+  const glowIntensity = Math.abs(dragOffset.x) / 100
+  const isSwipingRight = dragOffset.x > 50
+  const isSwipingLeft = dragOffset.x < -50
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-gray-900 p-4">
@@ -147,12 +217,17 @@ const Swipe = () => {
       {/* Profile Card */}
       <div className="relative w-full max-w-md mb-8">
         <div
-          className={`relative bg-gray-800 rounded-2xl shadow-2xl overflow-hidden border border-gray-700 transition-all duration-400 ease-out ${
-            swipeDirection === 'right'
-              ? 'translate-x-[150%] rotate-[20deg] opacity-0'
-              : swipeDirection === 'left'
-              ? '-translate-x-[150%] -rotate-[20deg] opacity-0'
-              : 'translate-x-0 rotate-0 opacity-100'
+          ref={cardRef}
+          onMouseDown={handleDragStart}
+          onTouchStart={handleDragStart}
+          className={`relative bg-gray-800 rounded-2xl shadow-2xl overflow-hidden border border-gray-700 cursor-grab active:cursor-grabbing select-none ${
+            swipeDirection && !isDragging
+              ? swipeDirection === 'right'
+                ? 'transition-all duration-400 ease-out translate-x-[150%] rotate-[20deg] opacity-0'
+                : 'transition-all duration-400 ease-out -translate-x-[150%] -rotate-[20deg] opacity-0'
+              : isDragging
+              ? ''
+              : 'transition-all duration-200 ease-out'
           }`}
           style={{
             width: '100%',
@@ -162,25 +237,44 @@ const Swipe = () => {
               : 'none',
             backgroundSize: 'cover',
             backgroundPosition: 'center',
-            boxShadow: swipeDirection === 'right'
-              ? '0 0 40px 10px rgba(34, 197, 94, 0.6)'
-              : swipeDirection === 'left'
-              ? '0 0 40px 10px rgba(239, 68, 68, 0.6)'
-              : 'none',
+            transform: isDragging 
+              ? `translate(${dragOffset.x}px, ${dragOffset.y * 0.5}px) rotate(${rotation}deg)`
+              : swipeDirection 
+              ? undefined 
+              : 'translate(0px, 0px) rotate(0deg)',
+            boxShadow: swipeDirection === 'right' || (isDragging && isSwipingRight)
+              ? `0 0 ${40 + glowIntensity * 20}px ${10 + glowIntensity * 10}px rgba(34, 197, 94, ${0.6 + glowIntensity * 0.4})`
+              : swipeDirection === 'left' || (isDragging && isSwipingLeft)
+              ? `0 0 ${40 + glowIntensity * 20}px ${10 + glowIntensity * 10}px rgba(239, 68, 68, ${0.6 + glowIntensity * 0.4})`
+              : '0 20px 60px rgba(0, 0, 0, 0.5)',
           }}
         >
           {/* Gradient Overlay */}
-          <div className="absolute inset-0 bg-gradient-to-t from-gray-900 via-gray-900/50 to-transparent"></div>
+          <div className="absolute inset-0 bg-gradient-to-t from-gray-900 via-gray-900/50 to-transparent pointer-events-none"></div>
           
           {/* Swipe Direction Indicator */}
-          {swipeDirection && (
-            <div className="absolute inset-0 flex items-center justify-center">
-              {swipeDirection === 'right' ? (
-                <div className="bg-green-500 text-white px-8 py-4 rounded-2xl text-4xl font-bold transform rotate-[-20deg] border-4 border-white shadow-2xl animate-pulse">
+          {(swipeDirection || (isDragging && (isSwipingRight || isSwipingLeft))) && (
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+              {(swipeDirection === 'right' || isSwipingRight) ? (
+                <div 
+                  className={`bg-green-500 text-white px-8 py-4 rounded-2xl text-4xl font-bold transform rotate-[-20deg] border-4 border-white shadow-2xl ${
+                    swipeDirection ? 'animate-pulse' : ''
+                  }`}
+                  style={{ 
+                    opacity: swipeDirection ? 1 : Math.min(glowIntensity * 2, 1) 
+                  }}
+                >
                   LIKE ❤️
                 </div>
               ) : (
-                <div className="bg-red-500 text-white px-8 py-4 rounded-2xl text-4xl font-bold transform rotate-[20deg] border-4 border-white shadow-2xl animate-pulse">
+                <div 
+                  className={`bg-red-500 text-white px-8 py-4 rounded-2xl text-4xl font-bold transform rotate-[20deg] border-4 border-white shadow-2xl ${
+                    swipeDirection ? 'animate-pulse' : ''
+                  }`}
+                  style={{ 
+                    opacity: swipeDirection ? 1 : Math.min(glowIntensity * 2, 1) 
+                  }}
+                >
                   NOPE ✕
                 </div>
               )}
@@ -270,7 +364,7 @@ const Swipe = () => {
       {/* Instructions */}
       <div className="mt-8 text-center">
         <p className="text-gray-400 text-sm">
-          Click ❌ to pass • Click ❤️ to match
+          Drag or swipe the card • Click ❌ to pass • Click ❤️ to match
         </p>
       </div>
     </div>

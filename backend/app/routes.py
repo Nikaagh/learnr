@@ -129,3 +129,83 @@ def get_user_matches(user_id):
         status='accepted'
     ).all()
     return jsonify([match.to_dict() for match in matches]), 200
+
+@api.route('/profile', methods=['GET'])
+@jwt_required()
+def get_profile():
+    """Get current user's profile"""
+    current_user_id = get_jwt_identity()
+    user = User.query.get_or_404(current_user_id)
+    
+    profile_data = user.to_dict()
+    profile_data['teaching'] = [course.to_dict() for course in user.courses_teaching]
+    profile_data['learning'] = [course.to_dict() for course in user.courses_learning]
+    
+    return jsonify(profile_data), 200
+
+@api.route('/profile', methods=['PUT'])
+@jwt_required()
+def update_profile():
+    """Update current user's profile"""
+    current_user_id = get_jwt_identity()
+    user = User.query.get_or_404(current_user_id)
+    data = request.get_json()
+    
+    # Update basic fields
+    if 'name' in data:
+        user.name = data['name']
+    if 'bio' in data:
+        user.bio = data['bio']
+    if 'profile_picture' in data:
+        user.profile_picture = data['profile_picture']
+    if 'is_verified' in data:
+        user.is_verified = data['is_verified']
+    
+    # Update teaching courses
+    if 'teaching_ids' in data:
+        user.courses_teaching.clear()
+        for course_id in data['teaching_ids']:
+            course = Course.query.get(course_id)
+            if course:
+                user.courses_teaching.append(course)
+    
+    # Update learning courses
+    if 'learning_ids' in data:
+        user.courses_learning.clear()
+        for course_id in data['learning_ids']:
+            course = Course.query.get(course_id)
+            if course:
+                user.courses_learning.append(course)
+    
+    db.session.commit()
+    
+    profile_data = user.to_dict()
+    profile_data['teaching'] = [course.to_dict() for course in user.courses_teaching]
+    profile_data['learning'] = [course.to_dict() for course in user.courses_learning]
+    
+    return jsonify(profile_data), 200
+
+@api.route('/courses', methods=['POST'])
+@jwt_required()
+def create_course():
+    """Create a new course"""
+    data = request.get_json()
+    
+    if not data.get('code') or not data.get('name'):
+        return jsonify({'error': 'Course code and name are required'}), 400
+    
+    # Check if course already exists
+    existing = Course.query.filter_by(code=data['code']).first()
+    if existing:
+        return jsonify({'error': 'Course already exists'}), 400
+    
+    course = Course(
+        code=data['code'],
+        name=data['name'],
+        description=data.get('description')
+    )
+    
+    db.session.add(course)
+    db.session.commit()
+    
+    return jsonify(course.to_dict()), 201
