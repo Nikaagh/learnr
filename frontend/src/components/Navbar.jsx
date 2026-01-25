@@ -1,16 +1,26 @@
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useState, useEffect } from 'react'
+import axios from 'axios'
+import socketService from '../services/socket'
+
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
 
 const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [hasNewMatches, setHasNewMatches] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
 
   useEffect(() => {
     // Check if user is logged in
     const token = localStorage.getItem('access_token');
     setIsLoggedIn(!!token);
+    
+    // Initialize socket connection if logged in
+    if (token) {
+      socketService.connect()
+    }
     
     // Check for new matches
     const checkNewMatches = () => {
@@ -20,19 +30,41 @@ const Navbar = () => {
     
     checkNewMatches();
     
+    // Fetch unread message count if logged in
+    if (token) {
+      fetchUnreadCount();
+    }
+    
     // Listen for storage changes (for when other tabs/windows update localStorage)
     window.addEventListener('storage', checkNewMatches);
     
     // Listen for custom event (for same-page updates)
     window.addEventListener('matchesUpdated', checkNewMatches);
+    window.addEventListener('messagesUpdated', fetchUnreadCount);
     
     return () => {
       window.removeEventListener('storage', checkNewMatches);
       window.removeEventListener('matchesUpdated', checkNewMatches);
+      window.removeEventListener('messagesUpdated', fetchUnreadCount);
     };
   }, [location]);
 
+  const fetchUnreadCount = async () => {
+    try {
+      const token = localStorage.getItem('access_token');
+      if (!token) return;
+      
+      const response = await axios.get(`${API_BASE_URL}/messages/unread-count`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setUnreadCount(response.data.unread_count || 0);
+    } catch (error) {
+      console.error('Failed to fetch unread count:', error);
+    }
+  };
+
   const handleLogout = () => {
+    socketService.disconnect()
     localStorage.removeItem('access_token');
     localStorage.removeItem('refresh_token');
     localStorage.removeItem('user');
@@ -94,6 +126,27 @@ const Navbar = () => {
             <span className="absolute top-2 right-2 flex h-3 w-3">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500 shadow-lg shadow-red-500/50"></span>
+            </span>
+          )}
+        </Link>
+        <Link 
+          to="/messages" 
+          className={`flex items-center space-x-3 px-4 py-3 rounded-lg text-base font-medium transition relative ${
+            isActive('/messages') 
+              ? 'bg-yellow-400 text-gray-900' 
+              : 'text-gray-300 hover:text-white hover:bg-gray-800'
+          }`}
+        >
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+          </svg>
+          <span>Messages</span>
+          {unreadCount > 0 && (
+            <span className="absolute top-2 right-2 flex items-center justify-center">
+              <span className="animate-ping absolute inline-flex h-5 w-5 rounded-full bg-red-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-5 w-5 bg-red-500 items-center justify-center text-white text-xs font-bold shadow-lg shadow-red-500/50">
+                {unreadCount > 9 ? '9+' : unreadCount}
+              </span>
             </span>
           )}
         </Link>

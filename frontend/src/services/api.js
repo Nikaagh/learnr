@@ -103,6 +103,10 @@ export const updateProfile = (data) => api.put('/profile', data)
 // Matches endpoints
 export const getMatches = () => api.get('/matches')
 
+// Messages endpoints
+export const getConversations = () => api.get('/messages/conversations')
+export const getUnreadCount = () => api.get('/messages/unread-count')
+
 // API endpoints
 export const healthCheck = () => api.get('/health')
 export const getUsers = () => api.get('/users')

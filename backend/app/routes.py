@@ -294,3 +294,80 @@ def mark_messages_read(other_user_id):
     db.session.commit()
     
     return jsonify({'success': True}), 200
+
+@api.route('/messages/conversations', methods=['GET'])
+@jwt_required()
+def get_conversations():
+    """Get all conversations with last message preview and unread count"""
+    from app.models import Message
+    from sqlalchemy import func, or_
+    current_user_id = get_jwt_identity()
+    
+    # Get all unique user IDs that current user has exchanged messages with
+    sent_to = db.session.query(Message.receiver_id).filter(
+        Message.sender_id == current_user_id
+    ).distinct()
+    
+    received_from = db.session.query(Message.sender_id).filter(
+        Message.receiver_id == current_user_id
+    ).distinct()
+    
+    # Combine both lists
+    all_user_ids = set()
+    for row in sent_to:
+        all_user_ids.add(row[0])
+    for row in received_from:
+        all_user_ids.add(row[0])
+    
+    conversations = []
+    for other_user_id in all_user_ids:
+        other_user = User.query.get(other_user_id)
+        if not other_user:
+            continue
+        
+        # Get the last message between these two users
+        last_message = Message.query.filter(
+            or_(
+                (Message.sender_id == current_user_id) & (Message.receiver_id == other_user_id),
+                (Message.sender_id == other_user_id) & (Message.receiver_id == current_user_id)
+            )
+        ).order_by(Message.created_at.desc()).first()
+        
+        if not last_message:
+            continue
+        
+        # Count unread messages from this user
+        unread_count = Message.query.filter_by(
+            sender_id=other_user_id,
+            receiver_id=current_user_id,
+            is_read=False
+        ).count()
+        
+        conversations.append({
+            'user_id': other_user.id,
+            'name': other_user.name,
+            'profile_picture': other_user.profile_picture,
+            'is_verified': other_user.is_verified,
+            'last_message_preview': last_message.content[:50] + ('...' if len(last_message.content) > 50 else ''),
+            'last_message_time': last_message.created_at.isoformat(),
+            'unread_count': unread_count
+        })
+    
+    # Sort by last message time (most recent first)
+    conversations.sort(key=lambda x: x['last_message_time'], reverse=True)
+    
+    return jsonify(conversations), 200
+
+@api.route('/messages/unread-count', methods=['GET'])
+@jwt_required()
+def get_unread_count():
+    """Get total count of unread messages"""
+    from app.models import Message
+    current_user_id = get_jwt_identity()
+    
+    unread_count = Message.query.filter_by(
+        receiver_id=current_user_id,
+        is_read=False
+    ).count()
+    
+    return jsonify({'unread_count': unread_count}), 200

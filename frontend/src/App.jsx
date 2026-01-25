@@ -3,6 +3,7 @@ import Login from './pages/Login'
 import Home from './pages/Home'
 import Swipe from './pages/Swipe'
 import Matches from './pages/Matches'
+import Messages from './pages/Messages'
 import Chat from './pages/Chat'
 import Profile from './pages/Profile'
 import Navbar from './components/Navbar'
@@ -24,6 +25,11 @@ function App() {
             <Route path="/matches" element={
               <div className="ml-64">
                 <Matches />
+              </div>
+            } />
+            <Route path="/messages" element={
+              <div className="ml-64">
+                <Messages />
               </div>
             } />
             <Route path="/chat/:userId" element={

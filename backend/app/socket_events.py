@@ -8,6 +8,16 @@ def handle_connect():
     print('Client connected')
     emit('connected', {'message': 'Connected to Learnr server'})
 
+@socketio.on('register_user')
+def handle_register_user(data):
+    """Register user to their personal room for notifications"""
+    user_id = data.get('user_id')
+    if user_id:
+        room = f'user_{user_id}'
+        join_room(room)
+        print(f'User {user_id} registered to personal room {room}')
+        emit('user_registered', {'message': 'Registered for notifications'})
+
 @socketio.on('disconnect')
 def handle_disconnect():
     print('Client disconnected')
@@ -66,6 +76,14 @@ def handle_send_message(data):
         'created_at': message.created_at.isoformat(),
         'is_read': False
     }, room=room)
+    
+    # Also notify the receiver in their personal room for unread count update
+    receiver_room = f'user_{receiver_id}'
+    emit('new_message_notification', {
+        'sender_id': sender_id,
+        'sender_name': sender.name,
+        'message_preview': content[:50]
+    }, room=receiver_room)
 
 @socketio.on('typing')
 def handle_typing(data):
