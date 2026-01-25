@@ -371,3 +371,172 @@ def get_unread_count():
     ).count()
     
     return jsonify({'unread_count': unread_count}), 200
+
+@api.route('/verify-student-id', methods=['POST'])
+@jwt_required()
+def verify_student_id():
+    """Verify student ID using multimodal LLM"""
+    import base64
+    import re
+    from openai import OpenAI
+    from flask import current_app
+    
+    current_user_id = get_jwt_identity()
+    user = User.query.get(current_user_id)
+    
+    if not user:
+        return jsonify({'error': 'User not found'}), 404
+    
+    data = request.get_json()
+    image_data = data.get('image')
+    expected_name = data.get('expected_name')
+    expected_student_id = data.get('expected_student_id')
+    
+    if not image_data:
+        return jsonify({'error': 'No image provided'}), 400
+    
+    try:
+        # Initialize OpenAI client with only api_key parameter
+        api_key = current_app.config['OPENAI_API_KEY']
+        if not api_key:
+            return jsonify({'error': 'OpenAI API key not configured'}), 500
+            
+        client = OpenAI(api_key=api_key)
+        
+        # The image_data is already in base64 format from frontend
+        # Remove the data:image/...;base64, prefix if present
+        if ',' in image_data:
+            image_data = image_data.split(',')[1]
+        
+        # Call GPT-4 Vision API
+        response = client.chat.completions.create(
+            model="gpt-4o",
+            messages=[
+                {
+                    "role": "user",
+                    "content": [
+                        {
+                            "type": "text",
+                            "text": """You are a student ID verification assistant. Analyze this student ID card image and extract the following information:
+1. Student's full name (as it appears on the ID)
+2. Student ID number
+
+Please respond in the following JSON format:
+{
+    "name": "extracted name",
+    "student_id": "extracted student ID number",
+    "confidence": "high/medium/low"
+}
+
+If you cannot clearly read the information, set confidence to "low" and explain why in a "note" field."""
+                        },
+                        {
+                            "type": "image_url",
+                            "image_url": {
+                                "url": f"data:image/jpeg;base64,{image_data}"
+                            }
+                        }
+                    ]
+                }
+            ],
+            max_tokens=500
+        )
+        
+        # Parse the response
+        llm_response = response.choices[0].message.content
+        current_app.logger.info(f"LLM Response: {llm_response}")
+        
+        # Try to extract JSON from the response
+        import json
+        try:
+            # Find JSON in the response (it might be wrapped in markdown code blocks)
+            json_match = re.search(r'\{[^}]+\}', llm_response, re.DOTALL)
+            if json_match:
+                extracted_data = json.loads(json_match.group())
+                current_app.logger.info(f"Extracted data: {extracted_data}")
+            else:
+                current_app.logger.error(f"No JSON found in LLM response: {llm_response}")
+                return jsonify({
+                    'verified': False,
+                    'message': 'Could not parse verification response. Please ensure your ID is clear and visible.',
+                    'debug': llm_response[:200]
+                }), 400
+        except json.JSONDecodeError as e:
+            current_app.logger.error(f"JSON decode error: {str(e)}, Response: {llm_response}")
+            return jsonify({
+                'verified': False,
+                'message': 'Could not parse verification response. Please try again with a clearer image.',
+                'debug': str(e)
+            }), 400
+        
+        # Check confidence level
+        if extracted_data.get('confidence', '').lower() == 'low':
+            current_app.logger.warning(f"Low confidence verification: {extracted_data}")
+            return jsonify({
+                'verified': False,
+                'message': f"Could not clearly read your ID. {extracted_data.get('note', 'Please ensure the image is clear and well-lit.')}"
+            }), 400
+        
+        # Normalize strings for comparison (remove extra spaces, convert to lowercase)
+        def normalize(s):
+            if not s:
+                return ''
+            return ' '.join(s.lower().strip().split())
+        
+        extracted_name = normalize(extracted_data.get('name', ''))
+        extracted_id = normalize(extracted_data.get('student_id', ''))
+        expected_name_normalized = normalize(expected_name)
+        expected_id_normalized = normalize(expected_student_id)
+        
+        current_app.logger.info(f"Comparing - Expected: {expected_name_normalized} / {expected_id_normalized}")
+        current_app.logger.info(f"Extracted: {extracted_name} / {extracted_id}")
+        
+        # Check if names match (allow partial matches since names might be formatted differently)
+        name_match = False
+        if extracted_name and expected_name_normalized:
+            # Check if extracted name contains all words from expected name or vice versa
+            extracted_words = set(extracted_name.split())
+            expected_words = set(expected_name_normalized.split())
+            # Consider it a match if at least 60% of words match
+            if len(extracted_words & expected_words) / max(len(extracted_words), len(expected_words)) >= 0.6:
+                name_match = True
+        
+        # Check if student IDs match (must be exact after normalization)
+        id_match = extracted_id == expected_id_normalized
+        
+        if name_match and id_match:
+            # Update user verification status
+            user.is_verified = True
+            db.session.commit()
+            
+            return jsonify({
+                'verified': True,
+                'message': 'Student ID verified successfully!',
+                'extracted_data': {
+                    'name': extracted_data.get('name'),
+                    'student_id': extracted_data.get('student_id')
+                }
+            }), 200
+        else:
+            # Verification failed
+            mismatch_reasons = []
+            if not name_match:
+                mismatch_reasons.append(f"Name mismatch (Expected: {expected_name}, Found: {extracted_data.get('name')})")
+            if not id_match:
+                mismatch_reasons.append(f"Student ID mismatch (Expected: {expected_student_id}, Found: {extracted_data.get('student_id')})")
+            
+            return jsonify({
+                'verified': False,
+                'message': 'Verification failed. ' + ' '.join(mismatch_reasons),
+                'extracted_data': {
+                    'name': extracted_data.get('name'),
+                    'student_id': extracted_data.get('student_id')
+                }
+            }), 400
+    
+    except Exception as e:
+        current_app.logger.error(f"Verification error: {str(e)}")
+        return jsonify({
+            'error': 'An error occurred during verification. Please try again.',
+            'details': str(e)
+        }), 500

@@ -13,7 +13,10 @@ In today's educational landscape, students often struggle to find the right stud
 ## ✨ Key Features
 
 ### 🔐 **Secure Student Verification**
-- Exclusive access for students with valid student IDs
+- **AI-Powered ID Verification**: Upload your student ID and let our multimodal AI verify your identity automatically
+- Uses GPT-4 Vision to extract and verify name and student ID
+- Instant verification with visual confirmation
+- Exclusive access for verified students
 - Safe and trusted learning environment
 
 ### 🎓 **Skill-Based Matching**

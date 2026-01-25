@@ -28,6 +28,19 @@
    cp .env.example .env
    # Edit .env and add your configuration
    ```
+   
+   **Required environment variables:**
+   - `DATABASE_URL`: PostgreSQL connection string
+   - `SECRET_KEY`: Flask secret key for sessions
+   - `JWT_SECRET_KEY`: Secret key for JWT tokens
+   - `OPENAI_API_KEY`: **Required** for student ID verification feature
+   
+   To get an OpenAI API key:
+   1. Go to https://platform.openai.com/
+   2. Sign up or log in
+   3. Navigate to API Keys section
+   4. Create a new API key
+   5. Add it to your `.env` file: `OPENAI_API_KEY=sk-...`
 
 5. **Initialize database:**
    ```bash
@@ -117,12 +130,37 @@ For quick development without PostgreSQL, the backend is configured to use SQLit
 
 ## Next Steps
 
-- Implement authentication system
+- ✅ Authentication system with JWT
+- ✅ Real-time messaging with Socket.IO
+- ✅ Student ID verification with AI
 - Add more database models
 - Create actual swipe functionality with react-tinder-card
-- Integrate OpenAI for AI features
 - Add file upload for profile pictures
 - Implement proper matching algorithm
+
+## Student ID Verification
+
+The platform includes an AI-powered student ID verification system using GPT-4 Vision:
+
+**How it works:**
+1. Navigate to your Profile page
+2. If not verified, you'll see a verification upload section
+3. Upload a clear photo of your student ID
+4. The AI will extract your name and student ID number
+5. If the information matches your profile, you'll be instantly verified
+
+**Tips for best results:**
+- Ensure good lighting and focus
+- Make sure text is clearly readable
+- The entire ID should be visible in the frame
+- Avoid glare or shadows on the ID
+
+**Technical details:**
+- Uses OpenAI's GPT-4 Vision API
+- Extracts and validates name and student ID
+- Supports fuzzy name matching (handles different formats)
+- Requires exact student ID match
+- Updates verification status in real-time
 
 ## Troubleshooting
 

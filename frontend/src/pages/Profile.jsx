@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { getProfile, updateProfile, getCourses, createCourse } from '../services/api'
+import VerificationUpload from '../components/VerificationUpload'
 
 const Profile = () => {
   const [profile, setProfile] = useState(null)
@@ -197,7 +198,7 @@ const Profile = () => {
         )}
 
         {/* Profile Card */}
-        <div className="bg-gray-800 rounded-2xl shadow-xl p-8 border border-gray-700">
+        <div className="bg-gray-800 rounded-2xl shadow-xl p-8 border border-gray-700 mb-6">
           {/* Profile Picture & Basic Info */}
           <div className="flex items-start mb-8">
             <div className="relative mr-6">
@@ -372,6 +373,16 @@ const Profile = () => {
           </div>
         </div>
       </div>
+
+      {/* Verification Upload Section */}
+        {!profile.is_verified && (
+          <div className="mb-12">
+            <VerificationUpload 
+              profile={profile}
+              onVerificationSuccess={fetchProfile}
+            />
+          </div>
+      )}
 
       {/* Add Course Modal */}
       {showAddCourse && (
