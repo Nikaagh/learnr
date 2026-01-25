@@ -372,17 +372,15 @@ const Profile = () => {
             )}
           </div>
         </div>
-      </div>
 
-      {/* Verification Upload Section */}
+        {/* Verification Upload Section */}
         {!profile.is_verified && (
-          <div className="mb-12">
-            <VerificationUpload 
-              profile={profile}
-              onVerificationSuccess={fetchProfile}
-            />
-          </div>
-      )}
+          <VerificationUpload 
+            profile={profile}
+            onVerificationSuccess={fetchProfile}
+          />
+        )}
+      </div>
 
       {/* Add Course Modal */}
       {showAddCourse && (

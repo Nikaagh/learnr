@@ -25,6 +25,7 @@ def get_user(user_id):
 @jwt_required()
 def get_swipe_candidates():
     """Get potential matches for swiping"""
+    from sqlalchemy.sql.expression import func
     current_user_id = get_jwt_identity()
     
     # Get users the current user has already swiped on
@@ -34,10 +35,10 @@ def get_swipe_candidates():
     existing_ids = [m[0] for m in existing_matches]
     existing_ids.append(current_user_id)  # Exclude self
     
-    # Get potential candidates
+    # Get potential candidates in random order
     candidates = User.query.filter(
         ~User.id.in_(existing_ids)
-    ).limit(10).all()
+    ).order_by(func.random()).limit(10).all()
     
     # Format candidates with their courses
     result = []
