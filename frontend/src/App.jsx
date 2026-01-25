@@ -26,7 +26,7 @@ function App() {
                 <Matches />
               </div>
             } />
-            <Route path="/chat/:matchId" element={
+            <Route path="/chat/:userId" element={
               <div className="ml-64">
                 <Chat />
               </div>

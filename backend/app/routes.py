@@ -246,3 +246,51 @@ def create_course():
     db.session.commit()
     
     return jsonify(course.to_dict()), 201
+
+@api.route('/messages/<int:other_user_id>', methods=['GET'])
+@jwt_required()
+def get_messages(other_user_id):
+    """Get all messages between current user and another user"""
+    from app.models import Message
+    current_user_id = get_jwt_identity()
+    
+    # Get messages where current user is sender or receiver
+    messages = Message.query.filter(
+        ((Message.sender_id == current_user_id) & (Message.receiver_id == other_user_id)) |
+        ((Message.sender_id == other_user_id) & (Message.receiver_id == current_user_id))
+    ).order_by(Message.created_at.asc()).all()
+    
+    # Mark messages as read if current user is receiver
+    for message in messages:
+        if message.receiver_id == current_user_id and not message.is_read:
+            message.is_read = True
+    
+    db.session.commit()
+    
+    # Get sender info for each message
+    messages_data = []
+    for message in messages:
+        msg_dict = message.to_dict()
+        sender = User.query.get(message.sender_id)
+        msg_dict['sender_name'] = sender.name
+        msg_dict['sender_picture'] = sender.profile_picture
+        messages_data.append(msg_dict)
+    
+    return jsonify(messages_data), 200
+
+@api.route('/messages/mark-read/<int:other_user_id>', methods=['POST'])
+@jwt_required()
+def mark_messages_read(other_user_id):
+    """Mark all messages from another user as read"""
+    from app.models import Message
+    current_user_id = get_jwt_identity()
+    
+    Message.query.filter_by(
+        sender_id=other_user_id,
+        receiver_id=current_user_id,
+        is_read=False
+    ).update({'is_read': True})
+    
+    db.session.commit()
+    
+    return jsonify({'success': True}), 200
