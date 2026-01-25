@@ -10,40 +10,34 @@ import Navbar from './components/Navbar'
 function App() {
   return (
     <Router>
-      <div className="min-h-screen bg-gray-50">
-        <Routes>
-          <Route path="/login" element={<Login />} />
-          <Route path="/" element={
-            <>
-              <Navbar />
-              <Home />
-            </>
-          } />
-          <Route path="/swipe" element={
-            <>
-              <Navbar />
-              <Swipe />
-            </>
-          } />
-          <Route path="/matches" element={
-            <>
-              <Navbar />
-              <Matches />
-            </>
-          } />
-          <Route path="/chat/:matchId" element={
-            <>
-              <Navbar />
-              <Chat />
-            </>
-          } />
-          <Route path="/profile" element={
-            <>
-              <Navbar />
-              <Profile />
-            </>
-          } />
-        </Routes>
+      <div className="flex min-h-screen bg-gray-50">
+        <Navbar />
+        <div className="flex-1">
+          <Routes>
+            <Route path="/login" element={<Login />} />
+            <Route path="/" element={<Home />} />
+            <Route path="/swipe" element={
+              <div className="ml-64">
+                <Swipe />
+              </div>
+            } />
+            <Route path="/matches" element={
+              <div className="ml-64">
+                <Matches />
+              </div>
+            } />
+            <Route path="/chat/:matchId" element={
+              <div className="ml-64">
+                <Chat />
+              </div>
+            } />
+            <Route path="/profile" element={
+              <div className="ml-64">
+                <Profile />
+              </div>
+            } />
+          </Routes>
+        </div>
       </div>
     </Router>
   )

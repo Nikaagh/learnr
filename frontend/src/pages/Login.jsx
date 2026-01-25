@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import api from '../services/api';
 
 export default function Login() {
@@ -53,13 +53,13 @@ export default function Login() {
       <div className="max-w-md w-full">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="inline-block mb-6">
+          <Link to="/" className="inline-block mb-6 cursor-pointer group">
             <img 
               src="/logo_yellow_nobg.png" 
               alt="Learnr Logo" 
-              className="w-32 h-32 object-contain drop-shadow-[0_0_40px_rgba(250,204,21,0.6)]"
+              className="w-32 h-32 object-contain drop-shadow-[0_0_40px_rgba(250,204,21,0.6)] group-hover:drop-shadow-[0_0_50px_rgba(250,204,21,0.8)] transition-all"
             />
-          </div>
+          </Link>
           <h1 className="text-4xl font-bold text-white mb-2">Learnr</h1>
           <p className="text-gray-400">Swipe right on knowledge</p>
         </div>
