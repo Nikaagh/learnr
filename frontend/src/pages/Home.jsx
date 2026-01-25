@@ -1,52 +1,54 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { useEffect } from 'react'
 
 const Home = () => {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    // Redirect to swipe if user is already logged in
+    const token = localStorage.getItem('access_token');
+    if (token) {
+      navigate('/swipe');
+    }
+  }, [navigate]);
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-50 to-primary-100">
-      <div className="max-w-4xl mx-auto text-center px-4">
-        <h1 className="text-6xl font-bold text-gray-900 mb-6">
-          Learnr 📚✨
-        </h1>
-        <p className="text-2xl text-gray-700 mb-4">
-          Swipe right on knowledge
-        </p>
-        <p className="text-xl text-gray-600 mb-8">
-          Match with classmates to teach, learn, and study together
-        </p>
-        
-        <div className="flex justify-center space-x-4">
+    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-black">
+      {/* Hero Section */}
+      <div className="flex flex-col items-center justify-center px-4 pt-20 pb-16">
+        <div className="max-w-4xl mx-auto text-center">
+          {/* Logo */}
+          <div className="mb-8">
+            <img 
+              src="/logo_yellow_nobg.png" 
+              alt="Learnr Logo" 
+              className="w-40 h-40 mx-auto object-contain drop-shadow-[0_0_50px_rgba(250,204,21,0.7)]"
+            />
+          </div>
+          
+          <h1 className="text-6xl md:text-7xl font-bold text-white mb-12">
+            Learnr
+          </h1>
+          <p className="text-2xl md:text-3xl text-yellow-400 mb-24 font-semibold">
+            Swipe right on knowledge
+          </p>
+          
           <Link
-            to="/swipe"
-            className="bg-primary-600 text-white px-8 py-3 rounded-lg text-lg font-semibold hover:bg-primary-700 transition"
+            to="/login"
+            className="inline-block bg-yellow-400 text-gray-900 px-10 py-4 rounded-lg text-lg mb-12 font-bold hover:bg-yellow-500 transition shadow-lg shadow-yellow-400/30 transform hover:scale-105"
           >
-            Start Swiping
-          </Link>
-          <Link
-            to="/profile"
-            className="bg-white text-primary-600 px-8 py-3 rounded-lg text-lg font-semibold border-2 border-primary-600 hover:bg-primary-50 transition"
-          >
-            Create Profile
+            Get Started
           </Link>
         </div>
-        
-        <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8 text-left">
-          <div className="bg-white p-6 rounded-lg shadow-md">
-            <div className="text-4xl mb-4">🎓</div>
-            <h3 className="text-xl font-semibold mb-2">Skill-Based Matching</h3>
-            <p className="text-gray-600">Connect with peers who can help you learn or want to learn from you</p>
-          </div>
-          
-          <div className="bg-white p-6 rounded-lg shadow-md">
-            <div className="text-4xl mb-4">💬</div>
-            <h3 className="text-xl font-semibold mb-2">Real-Time Chat</h3>
-            <p className="text-gray-600">Message your matches and coordinate study sessions instantly</p>
-          </div>
-          
-          <div className="bg-white p-6 rounded-lg shadow-md">
-            <div className="text-4xl mb-4">🤖</div>
-            <h3 className="text-xl font-semibold mb-2">AI-Powered</h3>
-            <p className="text-gray-600">Smart recommendations to find the perfect study partners</p>
-          </div>
+      </div>
+
+
+      {/* Footer */}
+      <div className="border-t border-gray-800 mt-16">
+        <div className="max-w-6xl mx-auto px-4 py-8">
+          <p className="text-center text-gray-500 text-sm">
+            Connect with classmates • Share knowledge • Study together
+          </p>
         </div>
       </div>
     </div>

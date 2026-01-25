@@ -11,13 +11,20 @@ const api = axios.create({
 
 // Add auth token to requests if available
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token')
+  const token = localStorage.getItem('access_token')
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   }
   return config
 })
 
+// Auth endpoints
+export const register = (data) => api.post('/auth/register', data)
+export const login = (data) => api.post('/auth/login', data)
+export const getCurrentUser = () => api.get('/auth/me')
+export const refreshToken = () => api.post('/auth/refresh')
+
+// API endpoints
 export const healthCheck = () => api.get('/health')
 export const getUsers = () => api.get('/users')
 export const getUser = (id) => api.get(`/users/${id}`)
