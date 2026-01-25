@@ -89,6 +89,8 @@ const Chat = () => {
         headers: { Authorization: `Bearer ${token}` }
       })
       setMessages(response.data)
+      // Update unread count in navbar after messages are marked as read
+      window.dispatchEvent(new Event('messagesUpdated'))
     } catch (error) {
       console.error('Failed to fetch messages:', error)
     } finally {

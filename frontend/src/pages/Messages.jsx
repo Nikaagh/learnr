@@ -10,8 +10,17 @@ const Messages = () => {
 
   useEffect(() => {
     fetchConversations()
-    // Clear unread badge when user visits messages page
-    window.dispatchEvent(new Event('messagesUpdated'))
+    
+    // Listen for new message notifications to refresh the list
+    const handleMessagesUpdate = () => {
+      fetchConversations()
+    }
+    
+    window.addEventListener('messagesUpdated', handleMessagesUpdate)
+    
+    return () => {
+      window.removeEventListener('messagesUpdated', handleMessagesUpdate)
+    }
   }, [])
 
   const fetchConversations = async () => {
