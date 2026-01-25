@@ -27,7 +27,7 @@ const Home = () => {
           </div>
           
           <h1 className="text-6xl md:text-7xl font-bold text-white mb-12">
-            Learnr
+            learnr
           </h1>
           <p className="text-2xl md:text-3xl text-yellow-400 mb-24 font-semibold">
             Swipe right on knowledge

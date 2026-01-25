@@ -33,7 +33,7 @@ const Navbar = () => {
               className="w-10 h-10 object-contain"
             />
             <Link to="/" className="text-2xl font-bold text-yellow-400 hover:text-yellow-300 transition">
-              Learnr
+              learnr
             </Link>
           </div>
           
