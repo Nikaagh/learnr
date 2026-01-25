@@ -240,10 +240,10 @@ Adjust token expiration times in `backend/config.py`:
         ┌─────────────────────┼─────────────────────┐
         │                     │                     │
         ▼                     ▼                     ▼
-┌──────────────┐    ┌──────────────┐    ┌──────────────┐
-│  PostgreSQL  │    │ OpenAI API   │    │  DiceBear    │
-│   Database   │    │(GPT-4 Vision)│    │  Avatars     │
-└──────────────┘    └──────────────┘    └──────────────┘
+┌──────────────┐      ┌──────────────┐        ┌──────────────┐
+│  PostgreSQL  │      │ OpenAI API   │        │  DiceBear    │
+│   Database   │      │(GPT-4 Vision)│        │  Avatars     │
+└──────────────┘      └──────────────┘        └──────────────┘
 ```
 
 ### Component Architecture
