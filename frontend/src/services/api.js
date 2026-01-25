@@ -32,6 +32,9 @@ export const swipe = (data) => api.post('/swipe', data)
 export const getProfile = () => api.get('/profile')
 export const updateProfile = (data) => api.put('/profile', data)
 
+// Matches endpoints
+export const getMatches = () => api.get('/matches')
+
 // API endpoints
 export const healthCheck = () => api.get('/health')
 export const getUsers = () => api.get('/users')

@@ -130,6 +130,43 @@ def get_user_matches(user_id):
     ).all()
     return jsonify([match.to_dict() for match in matches]), 200
 
+@api.route('/matches', methods=['GET'])
+@jwt_required()
+def get_matches():
+    """Get all accepted matches for the current user with full user details"""
+    current_user_id = get_jwt_identity()
+    
+    # Get matches where current user is user_id
+    matches_as_user = Match.query.filter_by(
+        user_id=current_user_id,
+        status='accepted'
+    ).all()
+    
+    # Get matches where current user is matched_user_id
+    matches_as_matched = Match.query.filter_by(
+        matched_user_id=current_user_id,
+        status='accepted'
+    ).all()
+    
+    # Combine and get unique matched user IDs
+    matched_user_ids = set()
+    for match in matches_as_user:
+        matched_user_ids.add(match.matched_user_id)
+    for match in matches_as_matched:
+        matched_user_ids.add(match.user_id)
+    
+    # Get full user details for all matched users
+    matched_users = []
+    for user_id in matched_user_ids:
+        user = User.query.get(user_id)
+        if user:
+            user_dict = user.to_dict()
+            user_dict['teaching'] = [course.to_dict() for course in user.courses_teaching]
+            user_dict['learning'] = [course.to_dict() for course in user.courses_learning]
+            matched_users.append(user_dict)
+    
+    return jsonify(matched_users), 200
+
 @api.route('/profile', methods=['GET'])
 @jwt_required()
 def get_profile():
