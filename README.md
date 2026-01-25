@@ -1,6 +1,6 @@
 <div align="center">
 
-# Learnr
+# learnr
 
 <img src="https://raw.githubusercontent.com/Nikaagh/learnr/main/frontend/public/logo.png" alt="Learnr Logo" width="200"/>
 
