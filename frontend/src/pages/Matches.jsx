@@ -9,6 +9,8 @@ const Matches = () => {
 
   useEffect(() => {
     fetchMatches()
+    // Clear new matches notification when user visits this page
+    localStorage.removeItem('hasNewMatches')
   }, [])
 
   const fetchMatches = async () => {

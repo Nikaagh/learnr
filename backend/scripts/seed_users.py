@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.abspath(os.path.dirname(__file__) + '/..'))
 
 from app import create_app, db
 from app.models import User, Course, Match
-from werkzeug.security import generate_password_hash
+import bcrypt
 import urllib.request
 import base64
 
@@ -202,12 +202,18 @@ def seed_users(clear_existing=True):
             avatar_style = user_data.get('avatar_style', 'avataaars')
             profile_picture = get_avatar_base64(user_data['name'], avatar_style)
             
+            # Hash password with bcrypt
+            hashed_password = bcrypt.hashpw(
+                user_data['password'].encode('utf-8'), 
+                bcrypt.gensalt()
+            )
+            
             # Create user
             user = User(
                 name=user_data['name'],
                 email=user_data['email'],
                 student_id=user_data['student_id'],
-                password_hash=generate_password_hash(user_data['password']),
+                password_hash=hashed_password.decode('utf-8'),
                 bio=user_data['bio'],
                 profile_picture=profile_picture,
                 is_verified=user_data['is_verified']

@@ -54,6 +54,11 @@ const Swipe = () => {
         })
 
         if (response.data.is_match) {
+          // Set flag for new match notification
+          localStorage.setItem('hasNewMatches', 'true')
+          // Dispatch custom event to notify navbar
+          window.dispatchEvent(new Event('matchesUpdated'))
+          
           setMatchedUser(currentUser)
           setShowMatch(true)
           setTimeout(() => setShowMatch(false), 3000)

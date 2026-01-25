@@ -5,11 +5,31 @@ const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [hasNewMatches, setHasNewMatches] = useState(false);
 
   useEffect(() => {
     // Check if user is logged in
     const token = localStorage.getItem('access_token');
     setIsLoggedIn(!!token);
+    
+    // Check for new matches
+    const checkNewMatches = () => {
+      const newMatches = localStorage.getItem('hasNewMatches');
+      setHasNewMatches(newMatches === 'true');
+    };
+    
+    checkNewMatches();
+    
+    // Listen for storage changes (for when other tabs/windows update localStorage)
+    window.addEventListener('storage', checkNewMatches);
+    
+    // Listen for custom event (for same-page updates)
+    window.addEventListener('matchesUpdated', checkNewMatches);
+    
+    return () => {
+      window.removeEventListener('storage', checkNewMatches);
+      window.removeEventListener('matchesUpdated', checkNewMatches);
+    };
   }, [location]);
 
   const handleLogout = () => {
@@ -60,7 +80,7 @@ const Navbar = () => {
         </Link>
         <Link 
           to="/matches" 
-          className={`flex items-center space-x-3 px-4 py-3 rounded-lg text-base font-medium transition ${
+          className={`flex items-center space-x-3 px-4 py-3 rounded-lg text-base font-medium transition relative ${
             isActive('/matches') 
               ? 'bg-yellow-400 text-gray-900' 
               : 'text-gray-300 hover:text-white hover:bg-gray-800'
@@ -70,6 +90,12 @@ const Navbar = () => {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
           </svg>
           <span>Matches</span>
+          {hasNewMatches && (
+            <span className="absolute top-2 right-2 flex h-3 w-3">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500 shadow-lg shadow-red-500/50"></span>
+            </span>
+          )}
         </Link>
         <Link 
           to="/profile" 
