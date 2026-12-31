@@ -274,3 +274,8 @@ coverage/
 # Temporary PowerPoint files
 ~$*.pptx
 
+# Playwright
+/frontend/test-results/
+/frontend/playwright-report/
+/frontend/blob-report/
+/frontend/playwright/.auth/
