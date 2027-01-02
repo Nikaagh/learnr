@@ -275,7 +275,7 @@ const Profile = () => {
           </div>
 
           {/* Teaching Courses */}
-          <div className="mb-8">
+          <div data-testid="teaching-courses" className="mb-8">
             <h3 className="text-xl font-semibold text-white mb-3">
               📗 Courses I Can Teach
             </h3>
@@ -327,7 +327,7 @@ const Profile = () => {
           </div>
 
           {/* Learning Courses */}
-          <div className="mb-8">
+          <div data-testid="learning-courses" className="mb-8">
             <h3 className="text-xl font-semibold text-white mb-3">
               📘 Courses I Want to Learn
             </h3>
