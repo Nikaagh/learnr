@@ -268,7 +268,7 @@ const Profile = () => {
                 placeholder="Tell others about yourself..."
               />
             ) : (
-              <p className="text-gray-300 whitespace-pre-wrap">
+              <p data-testid="profile-bio" className="text-gray-300 whitespace-pre-wrap">
                 {profile.bio || 'No bio added yet.'}
               </p>
             )}
